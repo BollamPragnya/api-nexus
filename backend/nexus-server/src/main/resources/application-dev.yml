@@ -1,0 +1,7 @@
+nexus:
+  sandbox-origin: http://127.0.0.1:8081
+app:
+  secure: false
+springdoc:
+  api-docs:
+    enabled: true

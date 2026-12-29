@@ -1,0 +1,26 @@
+openapi: 3.0.3
+info:
+  title: Sandbox Order detail
+  version: "v1"
+paths:
+  /api/v1/orders/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        "200":
+          description: Fictional order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: {type: integer}
+                  userId: {type: integer}
+                  productId: {type: integer}
+                  quantity: {type: integer}
+        "404":
+          description: Unknown id

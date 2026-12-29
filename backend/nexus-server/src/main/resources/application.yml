@@ -1,0 +1,41 @@
+spring:
+  profiles:
+    default: prod
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  mvc:
+    log-request-details: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+server:
+  address: 127.0.0.1
+  error:
+    include-message: never
+    include-stacktrace: never
+springdoc:
+  api-docs:
+    enabled: false
+app:
+  signing-key: ${JWT_SIGNING_KEY}
+  origin: ${APP_ALLOWED_ORIGIN:http://localhost:5173}
+  secure: true
+  admin-email: ${NEXUS_ADMIN_EMAIL:}
+  admin-password: ${NEXUS_ADMIN_PASSWORD:}
+logging:
+  level:
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF

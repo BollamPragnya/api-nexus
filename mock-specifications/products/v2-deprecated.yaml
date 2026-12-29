@@ -1,0 +1,26 @@
+openapi: 3.0.3
+info:
+  title: Sandbox Product detail
+  version: "v2-deprecated"
+paths:
+  /api/v1/products/{id}:
+    get:
+      deprecated: true
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        "200":
+          description: Fictional product
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: {type: integer}
+                  name: {type: string}
+                  priceCents: {type: integer}
+        "404":
+          description: Unknown id

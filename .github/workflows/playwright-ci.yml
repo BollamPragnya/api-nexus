@@ -1,0 +1,39 @@
+name: Release policy and browser checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  release-and-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: frontend/.nvmrc
+      - working-directory: backend
+        run: sh mvnw -B -ntp -pl nexus-server -am -DskipTests package
+      - working-directory: backend
+        run: sh mvnw -B -ntp -f ../api-sandbox/pom.xml -DskipTests package
+      - working-directory: frontend
+        run: npm ci && npm run build
+      - working-directory: automation-tests
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Start disposable PostgreSQL and verify CI client and browser flows
+        working-directory: automation-tests
+        run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          export NEXUS_TEST_PASSWORD="$POSTGRES_PASSWORD"
+          export NEXUS_TEST_URL=jdbc:postgresql://127.0.0.1:55432/postgres
+          docker run --rm -d --name nexus-ci -p 127.0.0.1:55432:5432 \
+            -e POSTGRES_USER=nexus_test -e POSTGRES_DB=postgres -e POSTGRES_PASSWORD postgres:18
+          trap 'docker stop nexus-ci' EXIT
+          timeout 90 bash -c 'until docker exec nexus-ci pg_isready -h 127.0.0.1 -U nexus_test -d postgres; do sleep 1; done'
+          npm test

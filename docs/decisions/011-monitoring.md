@@ -1,0 +1,9 @@
+# ADR 011 — Persistent scheduling
+
+Workspace admins create, pause, resume or manually run jobs. All times are stored as instants. The first run is due immediately, then intervals of 60 seconds to 30 days are measured from claim time. A Spring Scheduler poll runs every five seconds with two background workers. Manual runs share the same claim mechanism and executor limits.
+
+A conditional PostgreSQL UPDATE must acquire a unique run ID and advance next_due before work starts. A second worker cannot claim an active lease. Each lease lasts 15 minutes, longer than the configured maximum of forty 10-second sends. Finishing checks ownership before atomically clearing the lease, recording the outcome and creating alerts. After a process failure the next eligible poll recovers an expired lease. Missed slots are coalesced. An external HTTP operation cannot be made exactly once after an ambiguous network failure. Use idempotent requests for scheduled checks. A stalled process beyond the lease window requires operational investigation.
+
+HEALTH checks use GET and require the configured status and maximum latency. Monitor targets must omit credentials and query strings. Retry zero to two times. A chart point represents the last attempt and either 100 or 0 percent availability. COLLECTION succeeds for 2xx or 3xx outcomes. SUITE requires zero failures or skips. DEPRECATION posts the number of deprecated workspace APIs if nonzero. Scheduled runs recheck owner activation and tenant admin access. Schedule only trusted saved templates.
+
+The default three consecutive failed runs generate one in-app alert until recovery. Failed release checks and breaking comparison reports also generate notifications. Use Refresh history to reload the latest 100 checks and alerts. No external notification service is involved.

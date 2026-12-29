@@ -1,0 +1,10 @@
+* text=auto
+*.gif binary
+backend/mvnw text eol=lf
+backend.sh text eol=lf
+backend/backend.sh text eol=lf
+*.cmd text eol=crlf
+*.yml text eol=lf
+*.yaml text eol=lf
+docs/IMPLEMENTATION_GUIDE.md -text
+docs/PROJECT_STRUCTURE_GUIDE.md -text

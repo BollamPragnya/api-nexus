@@ -1,0 +1,62 @@
+.lab {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lab .card {
+  display: block;
+  padding: 1.25rem;
+  min-width: 0;
+}
+.lab details,
+.lab label,
+.lab form {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.lab summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.lab input,
+.lab textarea,
+.lab select {
+  min-width: 0;
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #8291a580;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+.lab select option {
+  color: #152536;
+}
+.lab textarea,
+.lab pre {
+  font: 14px/1.6 monospace;
+  overflow: auto;
+  max-height: 420px;
+}
+.lab pre {
+  padding: 1rem;
+  background: #122338;
+  color: #dcecff;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lab .requestLine {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+.lab button {
+  padding: 0.55rem 0.85rem;
+}
+@media (max-width: 650px) {
+  .lab .requestLine {
+    grid-template-columns: 1fr;
+  }
+}

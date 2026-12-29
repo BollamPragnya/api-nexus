@@ -1,0 +1,19 @@
+openapi: 3.0.3
+info:
+  title: Synthetic Users
+  version: "demo"
+paths:
+  /users/me:
+    get:
+      deprecated: true
+      responses:
+        "200":
+          description: Fictional user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: {type: string}
+                  name: {type: string}
+                  email: {type: string}

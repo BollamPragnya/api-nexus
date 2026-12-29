@@ -1,0 +1,5 @@
+# ADR 006 — Release policy and CI
+
+An admin approves by explicitly promoting a stored version. Re-evaluate inside the same transaction as the baseline update. The first baseline requires admin approval and a valid contract. Subsequent breaking changes fail unless an admin records an unexpired exception against this API, baseline and candidate checksum. Require a nonblank reason and limit exceptions to 30 days. Unsupported findings still require review. New deprecations require a documented migration plan. Compatible changes pass. Review and fail both prevent promotion. CI checks cannot promote.
+
+Issue 256-bit random read/check-only tokens scoped to a single API and its workspace. Return the secret once. Persist its digest and expiration (1–90 days) and allow revocation. Recheck issuer activity and current admin grant. Authenticate the isolated POST check route using X-Nexus-Token, independent of browser cookies. Keep CSRF protection for browser writes. Audit check outcomes, exceptions, plans, credential changes and promotions. CI must treat unavailability, bad responses and every non-PASS outcome as failure.

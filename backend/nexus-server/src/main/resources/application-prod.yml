@@ -1,0 +1,4 @@
+app:
+  origin: ${APP_ALLOWED_ORIGIN}
+server:
+  shutdown: graceful

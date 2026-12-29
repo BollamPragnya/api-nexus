@@ -1,0 +1,36 @@
+name: Backend CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  backend-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '21'
+      - working-directory: backend
+        run: sh mvnw -B -ntp clean verify
+      - working-directory: backend
+        run: sh mvnw -B -ntp -f ../api-sandbox/pom.xml clean verify
+      - name: Verify disposable Compose stack
+        run: |
+          set -euo pipefail
+          export COMPOSE_PROJECT_NAME="nexus_ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          export JWT_SIGNING_KEY="$(openssl rand -base64 32)"
+          export NEXUS_VAULT_KEY="$(openssl rand -base64 32)"
+          docker compose config --quiet
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --build -d
+          curl --retry 20 --retry-connrefused --retry-delay 3 -fsS http://127.0.0.1:8080/actuator/health | grep -q '"UP"'
+          curl -fsS http://127.0.0.1:5173/ | grep -q 'id="root"'
+          curl -fsS http://127.0.0.1:5173/api/v1/auth/csrf > /dev/null
+          docker run --rm --network "container:$(docker compose ps -q backend)" nginx:alpine \
+            wget -qO- http://127.0.0.1:8081/api/v1/products/1 | grep -q '"priceCents":850'
